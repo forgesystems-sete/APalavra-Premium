@@ -1,0 +1,13 @@
+services:
+
+· type: web
+  name: apalavra-premium
+  env: docker
+  plan: free
+  dockerfilePath: ./Dockerfile
+  envVars:
+  · key: DatabaseProvider
+    value: SQLite
+  · key: ConnectionStrings__Default
+    value: Data Source=apalavra-premium.db
+    autoDeploy: true

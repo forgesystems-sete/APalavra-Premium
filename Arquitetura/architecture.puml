@@ -1,0 +1,271 @@
+@startuml
+' ============================================================
+' APalavra.Premium — Diagrama C4 (Contexto / Container / Componente)
+' ============================================================
+
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+!include <C4/C4_Component>
+
+LAYOUT_WITH_LEGEND()
+
+' ------------------------------------------------------------
+' NÍVEL 1 — CONTEXTO
+' ------------------------------------------------------------
+title Diagrama de Contexto — APalavra.Premium
+
+Person(usuario, "Usuário", "Visitante, Autor ou Administrador")
+Person(admin, "Administrador", "Gerencia conteúdo, categorias e usuários")
+System(apalavra, "APalavra.Premium", "Plataforma de conteúdo espiritual com painel administrativo")
+System_Ext(telegram, "Telegram", "Grupo de comunidade")
+System_Ext(smtp, "Servidor SMTP", "Envio de e-mails newsletter")
+
+Rel(usuario, apalavra, "Navega e lê conteúdo", "HTTPS")
+Rel(admin, apalavra, "Gerencia palavras, categorias e usuários", "HTTPS")
+Rel(usuario, telegram, "Participa da comunidade")
+Rel(apalavra, smtp, "Envia e-mails", "SMTP")
+
+@enduml
+
+@startuml
+' ------------------------------------------------------------
+' NÍVEL 2 — CONTAINERS
+' ------------------------------------------------------------
+title Diagrama de Containers — APalavra.Premium
+
+Person(usuario, "Usuário", "Visitante ou Administrador")
+
+System_Boundary(apalavra, "APalavra.Premium") {
+    Container(web, "Aplicação Web", "Razor Pages, ASP.NET Core 8", "Páginas públicas e painel administrativo")
+    Container(db, "Banco de Dados", "SQLite / PostgreSQL", "Persistência de palavras, categorias, usuários")
+    Container(api, "API de Autenticação", "Razor Pages, Cookie Auth", "Login, cadastro e gerenciamento de sessão")
+}
+
+System_Ext(smtp, "Servidor SMTP", "Envio de e-mails")
+
+Rel(usuario, web, "Navega e interage", "HTTPS")
+Rel(web, api, "Autentica e autoriza", "Cookie")
+Rel(web, db, "Lê e persiste dados", "EF Core")
+Rel(web, smtp, "Envia newsletters", "SMTP")
+
+@enduml
+
+@startuml
+' ------------------------------------------------------------
+' NÍVEL 3 — COMPONENTES (APLICAÇÃO WEB)
+' ------------------------------------------------------------
+title Diagrama de Componentes — Camada Web (Razor Pages)
+
+Container_Boundary(web, "APalavra.Web") {
+    Component(paginas_publicas, "Páginas Públicas", "Razor Pages", "Home, Palavras, Livro, Comunidade, Sobre")
+    Component(paginas_admin, "Painel Administrativo", "Razor Pages [Authorize]", "Dashboard, CRUD Palavras/Categorias/Usuários")
+    Component(layout, "_Layout.cshtml", "Layout Compartilhado", "Sidebar, Topbar, Menu condicional")
+    Component(autenticacao, "Autenticação", "Razor Pages", "Login, Cadastro, Logout")
+}
+
+Container_Boundary(app, "APalavra.Application") {
+    Component(palavra_service, "PalavraService", "Serviço", "CRUD de palavras com sanitização HTML")
+    Component(categoria_service, "CategoriaService", "Serviço", "CRUD de categorias")
+    Component(auth_service, "AuthService", "Serviço", "Validação de login e registro")
+    Component(newsletter_service, "NewsletterService", "Serviço", "Gerenciamento de assinantes")
+    Component(curtida_service, "CurtidaService", "Serviço", "Likes em palavras/comentários")
+    Component(comentario_service, "ComentarioService", "Serviço", "Moderação de comentários")
+}
+
+Container_Boundary(infra, "APalavra.Infrastructure") {
+    Component(palavra_repo, "PalavraRepository", "Repositório EF Core", "Persistência de palavras")
+    Component(categoria_repo, "CategoriaRepository", "Repositório EF Core", "Persistência de categorias")
+    Component(usuario_repo, "UsuarioRepository", "Repositório EF Core", "Persistência de usuários")
+    Component(db_context, "AppDbContext", "Contexto EF Core", "Conexão com banco SQLite/PostgreSQL")
+    Component(html_sanitizer, "HtmlSanitizer", "Serviço", "Sanitização de HTML (Ganss.Xss)")
+    Component(email_sender, "SmtpEmailSender", "Serviço", "Envio de e-mails via SMTP")
+    Component(encryption, "AesEncryptionService", "Serviço", "Criptografia AES")
+}
+
+Container(db, "Banco de Dados", "SQLite", "apalavra-premium.db")
+
+Rel(paginas_publicas, layout, "Utiliza")
+Rel(paginas_admin, layout, "Utiliza")
+Rel(paginas_admin, palavra_service, "Chama")
+Rel(paginas_admin, categoria_service, "Chama")
+Rel(autenticacao, auth_service, "Chama")
+Rel(palavra_service, palavra_repo, "Chama")
+Rel(categoria_service, categoria_repo, "Chama")
+Rel(auth_service, usuario_repo, "Chama")
+Rel(palavra_repo, db_context, "Utiliza")
+Rel(categoria_repo, db_context, "Utiliza")
+Rel(usuario_repo, db_context, "Utiliza")
+Rel(db_context, db, "EF Core")
+Rel(palavra_service, html_sanitizer, "Utiliza")
+Rel(newsletter_service, email_sender, "Utiliza")
+
+@enduml
+
+@startuml
+' ------------------------------------------------------------
+' NÍVEL 3 — CAMADA DE DOMÍNIO (ENTIDADES E INTERFACES)
+' ------------------------------------------------------------
+title Diagrama de Domínio — Entidades e Interfaces
+
+package "APalavra.Domain.Entities" {
+    class Palavra {
+        +int Id
+        +string Titulo
+        +string Conteudo
+        +bool Publicado
+        +DateTime DataCriacao
+        +int CategoriaId
+        +int? AutorId
+    }
+    class Categoria {
+        +int Id
+        +string Nome
+        +string Slug
+    }
+    class Usuario {
+        +int Id
+        +string Nome
+        +string Email
+        +string SenhaHash
+        +PapelUsuario Papel
+        +bool Ativo
+    }
+    class Comentario {
+        +int Id
+        +string AutorNome
+        +string Conteudo
+        +StatusComentario Status
+    }
+    class Curtida {
+        +int Id
+        +string IP
+    }
+    class InscritoNewsletter {
+        +int Id
+        +string Email
+        +bool Confirmado
+    }
+    enum PapelUsuario {
+        Admin
+        Editor
+        Autor
+    }
+    enum StatusComentario {
+        Pendente
+        Aprovado
+        Rejeitado
+    }
+}
+
+package "APalavra.Domain.Interfaces" {
+    interface IPalavraRepository {
+        +ObterTodasAsync()
+        +ObterPublicadasAsync()
+        +ObterPorIdAsync(int id)
+        +AdicionarAsync(Palavra)
+        +AtualizarAsync(Palavra)
+        +RemoverAsync(int id)
+    }
+    interface ICategoriaRepository {
+        +ObterTodasAsync()
+        +ObterPorIdAsync(int id)
+        +AdicionarAsync(Categoria)
+        +AtualizarAsync(Categoria)
+        +RemoverAsync(int id)
+    }
+    interface IUsuarioRepository {
+        +ObterPorEmailAsync(string email)
+        +ObterTodosAsync()
+        +AdicionarAsync(Usuario)
+    }
+    interface IEmailSender {
+        +EnviarAsync(string destino, string assunto, string corpoHtml)
+    }
+    interface IHtmlSanitizer {
+        +Sanitizar(string html)
+    }
+    interface IEncryptionService {
+        +Criptografar(string textoPlano)
+        +Descriptografar(string textoCifrado)
+    }
+}
+
+Palavra "1" -- "1" Categoria
+Palavra "1" -- "0..1" Usuario
+Palavra "1" -- "*" Comentario
+Palavra "1" -- "*" Curtida
+Comentario "1" -- "*" Curtida
+Usuario -- PapelUsuario
+Comentario -- StatusComentario
+
+@enduml
+
+@startuml
+' ------------------------------------------------------------
+' NÍVEL 3 — FLUXO DE AUTENTICAÇÃO (SEQUÊNCIA)
+' ------------------------------------------------------------
+title Fluxo de Autenticação — Login
+
+actor "Usuário" as user
+participant "Login.cshtml" as page
+participant "LoginModel" as model
+participant "AuthService" as auth
+participant "IUsuarioRepository" as repo
+participant "Banco de Dados" as db
+participant "Cookie" as cookie
+
+user -> page: GET /login
+page -> user: Exibe formulário
+user -> page: POST (email, senha)
+page -> model: OnPostAsync()
+model -> auth: ValidarLoginAsync(email, senha)
+auth -> repo: ObterPorEmailAsync(email)
+repo -> db: SELECT * FROM Usuarios
+db --> repo: Usuario
+repo --> auth: Usuario?
+auth -> auth: BCrypt.Verify(senha, hash)
+auth --> model: Usuario?
+model -> model: Cria ClaimsPrincipal
+model -> cookie: HttpContext.SignInAsync()
+model --> page: Redirect (Admin ou Home)
+page -> user: Redireciona
+
+@enduml
+
+@startuml
+' ------------------------------------------------------------
+' NÍVEL 3 — FLUXO DE CRUD PALAVRA (SEQUÊNCIA)
+' ------------------------------------------------------------
+title Fluxo de CRUD — Criar Palavra
+
+actor "Admin" as admin
+participant "Gerenciar.cshtml" as page
+participant "GerenciarModel" as model
+participant "PalavraService" as svc
+participant "IHtmlSanitizer" as sanitizer
+participant "IPalavraRepository" as repo
+participant "Banco de Dados" as db
+
+admin -> page: GET /admin/palavras/gerenciar
+page -> model: OnGetAsync()
+model -> svc: ObterCategorias()
+svc --> model: List<Categoria>
+model -> page: Exibe formulário com dropdown
+
+admin -> page: POST (Título, Conteúdo, Categoria)
+page -> model: OnPostAsync()
+model -> svc: SalvarAsync(Palavra)
+svc -> sanitizer: Sanitizar(Conteúdo)
+sanitizer --> svc: Conteúdo seguro
+svc -> repo: AdicionarAsync(Palavra)
+repo -> db: INSERT INTO Palavras
+db --> repo: OK
+repo -> repo: SaveChangesAsync()
+repo --> svc: Palavra salva
+svc --> model: Sucesso
+model -> model: TempData["Mensagem"]
+model --> page: RedirectToPage("Index")
+page -> admin: Exibe lista atualizada
+
+@enduml
+

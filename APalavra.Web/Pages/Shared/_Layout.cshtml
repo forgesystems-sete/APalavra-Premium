@@ -1,0 +1,72 @@
+@{
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var isAdmin = User.IsInRole("Admin");
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="~/css/app.css" />
+    <title>@ViewData["Title"] — APalavra Premium</title>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="logo">APalavra</div>
+            <nav class="nav">
+                <a class="nav-item" href="/">🏠 Início</a>
+                <a class="nav-item" href="/palavras">📖 Palavras</a>
+                <a class="nav-item" href="/livro">📚 Livro</a>
+                <a class="nav-item" href="/comunidade">💬 Comunidade</a>
+                <a class="nav-item" href="/sobre">ℹ️ Sobre</a>
+                <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+                    @if (isAuth)
+                    {
+                        <a class="nav-item" href="/admin/logout">🚪 Sair</a>
+                    }
+                    else
+                    {
+                        <a class="nav-item" href="/cadastro">✍️ Cadastrar</a>
+                        <a class="nav-item" href="/login">🔐 Entrar</a>
+                    }
+                </div>
+                @if (isAuth && isAdmin)
+                {
+                    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+                        <span style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; display:block; margin-bottom:8px;">Administração</span>
+                        <a class="nav-item" href="/admin">📊 Dashboard</a>
+                        <a class="nav-item" href="/admin/palavras">📖 Palavras</a>
+                        <a class="nav-item" href="/admin/categorias">📁 Categorias</a>
+                        <a class="nav-item" href="/admin/comentarios">💬 Comentários</a>
+                        <a class="nav-item" href="/admin/newsletter">📧 Newsletter</a>
+                        <a class="nav-item" href="/admin/usuarios">👥 Usuários</a>
+                        <a class="nav-item" href="/admin/usuarios/cadastrar">➕ Cadastrar Usuário</a>
+                    </div>
+                }
+            </nav>
+        </aside>
+        <main class="main">
+            <div class="topbar">
+                <span class="topbar-date">@DateTime.Now.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))</span>
+                <div class="topbar-right">
+                    @if (isAuth)
+                    {
+                        <span class="topbar-user">@User.Identity?.Name</span>
+                        <a href="/admin/logout" class="btn-topbar">Sair</a>
+                    }
+                    else
+                    {
+                        <a href="/cadastro" class="btn-topbar" style="margin-right:12px;">✍️ Cadastrar</a>
+                        <a href="/login" class="btn-topbar">🔐 Entrar</a>
+                    }
+                </div>
+            </div>
+            <div class="content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+@page "/admin/usuarios"
+@model APalavra.Web.Pages.Admin.Usuarios.IndexModel
+@{ ViewData["Title"] = "Usuários"; }
+<h1 class="dash-title">👥 Usuários</h1>
+<a href="/admin/usuarios/cadastrar">➕ Cadastrar Usuário</a>
+@if (Model.Usuarios.Any())
+{
+    <table>
+        <tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Ativo</th></tr>
+        @foreach (var u in Model.Usuarios)
+        {
+            <tr><td>@u.Nome</td><td>@u.Email</td><td>@u.Papel</td><td>@(u.Ativo ? "✅" : "❌")</td></tr>
+        }
+    </table>
+}

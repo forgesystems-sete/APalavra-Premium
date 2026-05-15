@@ -1,0 +1,20 @@
+@page "/admin/usuarios/cadastrar"
+@model APalavra.Web.Pages.Admin.Usuarios.CadastrarModel
+@{ ViewData["Title"] = "Cadastrar Usuário"; }
+<h1 class="dash-title">➕ Cadastrar Usuário</h1>
+@if (!string.IsNullOrEmpty(Model.Mensagem)) { <div class="alert">@Model.Mensagem</div> }
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div><label>Nome</label><input name="nome" required /></div>
+    <div><label>E-mail</label><input name="email" type="email" required /></div>
+    <div><label>Senha</label><input name="senha" type="password" required /></div>
+    <div>
+        <label>Papel</label>
+        <select name="papel">
+            <option value="Autor">Autor</option>
+            <option value="Editor">Editor</option>
+            <option value="Admin">Admin</option>
+        </select>
+    </div>
+    <button type="submit">Cadastrar</button>
+</form>

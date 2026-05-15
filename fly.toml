@@ -1,0 +1,15 @@
+app = "apalavra-premium"
+primary_region = "gru"
+
+[build]
+dockerfile = "Dockerfile"
+
+[env]
+DatabaseProvider = "SQLite"
+
+[[services]]
+internal_port = 8080
+
+[[services.ports]]
+handlers = ["http"]
+port = 80

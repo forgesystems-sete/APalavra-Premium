@@ -1,0 +1,28 @@
+@page "/palavras"
+@model APalavra.Web.Pages.PalavrasModel
+@{ ViewData["Title"] = "Palavras"; }
+<div class="content">
+    <h1 class="dash-title">📖 Palavras</h1>
+    @if (Model.Palavras.Count == 0)
+    {
+        <p>Nenhuma palavra publicada ainda.</p>
+    }
+    else
+    {
+        @foreach (var grupo in Model.Palavras.GroupBy(p => p.Categoria?.Nome ?? "Sem Categoria"))
+        {
+            <h2>@grupo.Key</h2>
+            @foreach (var p in grupo)
+            {
+                <div class="palavra-card">
+                    <div class="palavra-titulo">@p.Titulo</div>
+                    <div class="palavra-texto">@Html.Raw(p.Conteudo.Length > 200 ? p.Conteudo[..200] + "..." : p.Conteudo)</div>
+                    <div class="palavra-meta">
+                        <span>@p.Categoria?.Nome</span>
+                        <span>@p.DataCriacao.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>

@@ -1,0 +1,11 @@
+@page "/admin"
+@model APalavra.Web.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="dashboard">
+    <h1 class="dash-title">Dashboard</h1>
+    <div class="metrics-grid">
+        <div class="metric-card"><span class="metric-icon">📖</span><span class="metric-value">@Model.TotalPalavras</span><span class="metric-label">Palavras</span></div>
+        <div class="metric-card"><span class="metric-icon">📁</span><span class="metric-value">@Model.TotalCategorias</span><span class="metric-label">Categorias</span></div>
+    </div>
+    <div><a href="/admin/palavras">➕ Palavras</a> <a href="/admin/categorias">📁 Categorias</a></div>
+</div>
